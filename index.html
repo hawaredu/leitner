@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لایتنر هوشمند | علی‌اکبر کریمی</title>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a; --primary: #6366f1; --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
+            --box-1: #ff4757; --box-2: #ffa502; --box-3: #2ed573; --box-4: #1e90ff; --box-5: #eccc68;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', sans-serif; }
+        body { background: var(--bg); color: #fff; min-height: 100vh; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        
+        h1 { margin-bottom: 5px; font-weight: 900; background: linear-gradient(45deg, #818cf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 2rem; }
+        .creator-top { margin-bottom: 25px; font-size: 0.9rem; opacity: 0.8; color: #a5b4fc; }
+
+        /* Stats Section */
+        .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; width: 100%; max-width: 550px; margin-bottom: 25px; }
+        .stat-card { background: rgba(255,255,255,0.08); padding: 15px 5px; border-radius: 18px; text-align: center; cursor: pointer; transition: 0.3s; border: 1px solid transparent; }
+        .stat-card:hover { background: rgba(255,255,255,0.15); border-color: #fff; transform: translateY(-3px); }
+        .stat-num { font-size: 1.5rem; font-weight: 800; display: block; }
+        .stat-label { font-size: 0.7rem; font-weight: bold; }
+
+        /* Control Panel */
+        .panel { background: #fff; color: #1e293b; padding: 25px; border-radius: 28px; width: 100%; max-width: 480px; margin-bottom: 25px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        input { width: 100%; padding: 14px; margin-bottom: 12px; border: 2px solid #e2e8f0; border-radius: 14px; font-size: 1rem; outline: none; transition: 0.3s; }
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); }
+        
+        .btn { padding: 14px; border: none; border-radius: 14px; cursor: pointer; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; width: 100%; margin-bottom: 12px; }
+        .btn-add { background: var(--primary); color: white; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3); }
+        .btn-quiz { background: var(--warning); color: white; }
+        .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .btn-sub { background: #f1f5f9; color: #475569; font-size: 0.8rem; }
+
+        /* Learning Card */
+        .card-wrap { width: 100%; max-width: 420px; height: 300px; perspective: 1000px; position: relative; }
+        .card-inner { width: 100%; height: 100%; position: relative; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); transform-style: preserve-3d; cursor: pointer; }
+        .card-inner.flipped { transform: rotateY(180deg); }
+        .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 30px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 30px; background: #fff; box-shadow: 0 15px 40px rgba(0,0,0,0.4); border-top: 12px solid var(--primary); }
+        .face-back { transform: rotateY(180deg); background: #f8fafc; }
+        
+        .en-txt { font-size: 3rem; font-weight: 900; color: #0f172a; margin-bottom: 10px; }
+        .fa-txt { font-size: 2.5rem; font-weight: 700; color: #334155; }
+        .speak-btn { background: var(--primary); color: white; border: none; width: 60px; height: 60px; border-radius: 50%; margin-bottom: 15px; cursor: pointer; font-size: 1.6rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3); }
+
+        .actions { position: absolute; bottom: -50px; width: 100%; display: flex; justify-content: center; gap: 40px; opacity: 0; pointer-events: none; transition: 0.4s; }
+        .actions.show { opacity: 1; pointer-events: all; }
+        .circle-btn { width: 80px; height: 80px; border-radius: 50%; border: none; color: white; font-size: 2.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+
+        /* Modal & Lists */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 2000; justify-content: center; align-items: center; backdrop-filter: blur(10px); }
+        .modal-box { background: white; color: #1e293b; width: 92%; max-width: 500px; height: 75vh; border-radius: 32px; padding: 25px; overflow-y: auto; position: relative; }
+        
+        .list-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid #f1f5f9; }
+
+        .hidden { display: none !important; }
+        .ltr { direction: ltr; text-align: left; }
+        
+        /* Footer */
+        .footer { margin-top: auto; padding: 40px 20px; text-align: center; width: 100%; border-top: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.2); }
+        .footer b { color: #818cf8; font-size: 1.1rem; }
+        .contact-info { margin-top: 10px; display: flex; flex-direction: column; gap: 5px; font-size: 0.9rem; opacity: 0.9; }
+        .contact-link { color: #fff; text-decoration: none; border-bottom: 1px dashed #6366f1; }
+    </style>
+</head>
+<body onclick="App.unlockAudio()">
+
+    <h1>لایتنر هوشمند</h1>
+    <div class="creator-top">توسعه‌دهنده: علی‌اکبر کریمی</div>
+
+    <div class="stats-grid" id="stats"></div>
+
+    <div class="panel">
+        <input type="text" id="inpEn" placeholder="Word (English)" class="ltr">
+        <input type="text" id="inpFa" placeholder="معنی فارسی لغت">
+        <button class="btn btn-add" onclick="App.add()">✨ افزودن به لایتنر</button>
+        <button class="btn btn-quiz" onclick="App.startQuiz()">📝 شروع آزمون تستی</button>
+        
+        <div class="btn-row">
+            <button class="btn btn-sub" style="background:var(--success); color:#fff" onclick="document.getElementById('csvInp').click()">📥 آپلود فایل CSV</button>
+            <button class="btn btn-sub" style="background:#3b82f6; color:#fff" onclick="App.exportCSV()">📤 خروجی اکسل</button>
+        </div>
+        <div class="btn-row" style="margin-top: 5px;">
+            <button class="btn btn-sub" onclick="App.setFilter(0)">🔄 مرور تمام لغات</button>
+            <button class="btn btn-sub" style="color:var(--danger)" onclick="App.reset()">⚠️ پاکسازی کل</button>
+        </div>
+        <input type="file" id="csvInp" class="hidden" accept=".csv" onchange="App.importCSV(this)">
+    </div>
+
+    <div id="studyArea" class="card-wrap hidden">
+        <div class="card-inner" id="card" onclick="App.flip()">
+            <div class="card-face face-front" id="fColor">
+                <button class="speak-btn" onclick="App.speak(event)">🔊</button>
+                <div class="en-txt ltr" id="cardEn">...</div>
+                <small style="color:#94a3b8; margin-top: 10px;">برای مشاهده معنی کلیک کنید</small>
+            </div>
+            <div class="card-face face-back">
+                <div class="fa-txt" id="cardFa">...</div>
+            </div>
+        </div>
+        <div class="actions" id="actionPanel">
+            <button class="circle-btn" style="background:var(--danger)" onclick="App.answer(false, event)">✕</button>
+            <button class="circle-btn" style="background:var(--success)" onclick="App.answer(true, event)">✓</button>
+        </div>
+    </div>
+
+    <div id="noWork" class="panel hidden" style="text-align: center; padding: 40px;">
+        <div style="font-size: 3rem; margin-bottom: 10px;">🎯</div>
+        <p style="color:#64748b">لغتی برای مرور در این بخش نیست.</p>
+    </div>
+
+    <footer class="footer">
+        <p>طراح و توسعه‌دهنده: <b>علی‌اکبر کریمی</b></p>
+        <div class="contact-info">
+            <span>📞 موبایل: <a href="tel:09187707502" class="contact-link">09187707502</a></span>
+            <span>📸 اینستاگرام: <a href="https://instagram.com/HAWAREDU" target="_blank" class="contact-link">@HAWAREDU</a></span>
+        </div>
+    </footer>
+
+    <div id="modal" class="modal" onclick="App.closeModal()">
+        <div class="modal-box" id="modalContent" onclick="event.stopPropagation()"></div>
+    </div>
+
+    <audio id="ttsAudio" class="hidden"></audio>
+
+    <script>
+        const App = {
+            db: [], curr: null, filterBox: 0, audioEnabled: false,
+            times: [0, 1, 3, 7, 15, 30].map(d => d * 24 * 60 * 60 * 1000),
+
+            init() {
+                const data = localStorage.getItem('leitner_karimi_v11');
+                if(data) this.db = JSON.parse(data);
+                this.loadNext();
+                this.renderStats();
+            },
+
+            unlockAudio() {
+                if(this.audioEnabled) return;
+                const audio = document.getElementById('ttsAudio');
+                audio.play().catch(()=>{});
+                this.audioEnabled = true;
+                console.log("صدا فعال شد");
+            },
+
+            speak(ev, text) {
+                if(ev) ev.stopPropagation();
+                const word = text || document.getElementById('cardEn').innerText;
+                const audio = document.getElementById('ttsAudio');
+                audio.src = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(word)}&tl=en&client=tw-ob`;
+                audio.play().catch(e => console.log("خطا در پخش صوتی آنلاین"));
+            },
+
+            add() {
+                const e = document.getElementById('inpEn').value.trim();
+                const f = document.getElementById('inpFa').value.trim();
+                if(!e || !f) return;
+                this.db.push({ id: Date.now(), e, f, b: 1, n: Date.now() });
+                this.save();
+                document.getElementById('inpEn').value = ''; document.getElementById('inpFa').value = '';
+                this.loadNext();
+            },
+
+            save() { localStorage.setItem('leitner_karimi_v11', JSON.stringify(this.db)); this.renderStats(); },
+
+            loadNext() {
+                let pool = this.db.filter(w => w.n <= Date.now());
+                if(this.filterBox !== 0) pool = this.db.filter(w => w.b === this.filterBox);
+                const area = document.getElementById('studyArea'), empty = document.getElementById('noWork');
+                this.resetUI();
+                if(pool.length > 0) {
+                    this.curr = pool[0];
+                    document.getElementById('cardEn').innerText = this.curr.e;
+                    document.getElementById('cardFa').innerText = this.curr.f;
+                    document.getElementById('fColor').style.borderTopColor = `var(--box-${this.curr.b})`;
+                    area.classList.remove('hidden'); empty.classList.add('hidden');
+                    if(this.audioEnabled) setTimeout(() => this.speak(null, this.curr.e), 600);
+                } else {
+                    area.classList.add('hidden'); empty.classList.remove('hidden');
+                }
+            },
+
+            answer(ok, ev) {
+                ev.stopPropagation();
+                const idx = this.db.findIndex(w => w.id === this.curr.id);
+                if(ok) { if(this.db[idx].b < 5) this.db[idx].b++; this.db[idx].n = Date.now() + this.times[this.db[idx].b]; }
+                else { if(this.db[idx].b > 1) this.db[idx].b--; this.db[idx].n = Date.now(); }
+                this.save(); this.loadNext();
+            },
+
+            deleteStep(id) {
+                const idx = this.db.findIndex(w => w.id === id);
+                if(this.db[idx].b > 1) { this.db[idx].b--; this.db[idx].n = Date.now(); }
+                else { this.db = this.db.filter(w => w.id !== id); }
+                this.save(); this.openManager(this.filterBox || 1); this.loadNext();
+            },
+
+            importCSV(inp) {
+                const r = new FileReader();
+                r.onload = (e) => {
+                    const lines = e.target.result.split('\n');
+                    let count = 0;
+                    lines.forEach(line => {
+                        const p = line.split(/[,;]/);
+                        if(p.length >= 2 && p[0].trim().toLowerCase() !== 'word') {
+                            this.db.push({ id: Date.now()+Math.random(), e: p[0].trim(), f: p[1].trim(), b: 1, n: Date.now() });
+                            count++;
+                        }
+                    });
+                    this.save(); this.loadNext();
+                    alert(`${count} لغت اضافه شد.`);
+                };
+                r.readAsText(inp.files[0]);
+            },
+
+            exportCSV() {
+                let csv = "\ufeffلغت,معنی,جعبه\n";
+                this.db.forEach(w => csv += `${w.e},${w.f},${w.b}\n`);
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(blob);
+                a.download = "karimi_leitner_backup.csv";
+                a.click();
+            },
+
+            startQuiz() {
+                if(this.db.length < 4) return alert("برای آزمون حداقل ۴ لغت نیاز است.");
+                document.getElementById('modal').style.display = 'flex';
+                this.nextQuiz();
+            },
+
+            nextQuiz() {
+                const q = this.db[Math.floor(Math.random()*this.db.length)];
+                const options = [q.f];
+                while(options.length < 4) {
+                    const r = this.db[Math.floor(Math.random()*this.db.length)].f;
+                    if(!options.includes(r)) options.push(r);
+                }
+                options.sort(()=>Math.random()-0.5);
+                const mc = document.getElementById('modalContent');
+                mc.innerHTML = `<h2 style="text-align:center;margin-bottom:20px;font-size:2rem">${q.e}</h2>`;
+                options.forEach(opt => {
+                    mc.innerHTML += `<button class="btn" style="background:#f1f5f9;color:#1e293b;border:1px solid #ddd" onclick="App.checkQuiz('${opt}','${q.f}')">${opt}</button>`;
+                });
+                mc.innerHTML += `<button class="btn btn-add" style="background:#64748b;margin-top:15px" onclick="App.closeModal()">خروج از آزمون</button>`;
+                this.speak(null, q.e);
+            },
+
+            checkQuiz(s, c) {
+                if(s === c) { alert("احسنت! درست بود ✅"); this.nextQuiz(); }
+                else { alert(`اشتباه! پاسخ درست: ${c} ❌`); this.nextQuiz(); }
+            },
+
+            openManager(boxNum) {
+                document.getElementById('modal').style.display = 'flex';
+                const mc = document.getElementById('modalContent');
+                const words = this.db.filter(w => w.b === boxNum);
+                mc.innerHTML = `<h3 style="margin-bottom:15px">مدیریت لغات جعبه ${boxNum}</h3>`;
+                if(words.length === 0) mc.innerHTML += '<p>این جعبه خالی است.</p>';
+                words.forEach(w => {
+                    mc.innerHTML += `<div class="list-item">
+                        <div class="ltr"><b>${w.e}</b>: ${w.f}</div>
+                        <button onclick="App.deleteStep(${w.id})" style="color:var(--warning); border:none; background:none; cursor:pointer; font-weight:bold">برگشت/حذف</button>
+                    </div>`;
+                });
+                mc.innerHTML += `<button class="btn btn-add" style="margin-top:15px; background:#64748b" onclick="App.closeModal()">بستن لیست</button>`;
+            },
+
+            renderStats() {
+                const g = document.getElementById('stats'); g.innerHTML = '';
+                for(let i=1; i<=5; i++){
+                    const c = this.db.filter(w => w.b === i).length;
+                    g.innerHTML += `<div class="stat-card" onclick="App.setFilter(${i}); App.openManager(${i})" style="color:var(--box-${i})">
+                        <span class="stat-num">${c}</span><span class="stat-label">جعبه ${i}</span></div>`;
+                }
+            },
+
+            setFilter(n) { this.filterBox = n; this.loadNext(); },
+            flip() { document.getElementById('card').classList.add('flipped'); document.getElementById('actionPanel').classList.add('show'); },
+            resetUI() { document.getElementById('card').classList.remove('flipped'); document.getElementById('actionPanel').classList.remove('show'); },
+            closeModal() { document.getElementById('modal').style.display = 'none'; },
+            reset() { if(confirm('آیا تمام اطلاعات و لغات پاک شوند؟')) { localStorage.clear(); location.reload(); } }
+        };
+
+        App.init();
+    </script>
+</body>
+</html>
